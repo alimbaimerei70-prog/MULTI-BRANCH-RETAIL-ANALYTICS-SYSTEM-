@@ -85,18 +85,21 @@ SELECT product_id,CASE WHEN current_price_kzt-current_cost_kzt>=2000 THEN 'Жо�
 
 -- CASE 25: әр компонент филиал ішінде бөлек жиналады. Тек аяқталған әрі төленген тапсырыстар.
 -- Қайтарылған бірліктің тарихи құны order_items жолынан алынады; жарамсыз қайтарым құны кері жазылмайды.
-SELECT b.branch_id,b.branch_name,
- COALESCE(s.sales_kzt,0) AS sales_kzt,COALESCE(r.refund_kzt,0) AS refund_kzt,
- COALESCE(c.cost_kzt,0) AS sold_cost_kzt,COALESCE(rc.resellable_cost_kzt,0) AS resellable_cost_kzt,
- COALESCE(e.expense_kzt,0) AS expense_kzt,
- COALESCE(s.sales_kzt,0)-COALESCE(r.refund_kzt,0)-COALESCE(c.cost_kzt,0)+COALESCE(rc.resellable_cost_kzt,0)-COALESCE(e.expense_kzt,0) AS profit_kzt
+SELECT x.branch_id,x.branch_name,x.sales_kzt,x.refund_kzt,x.sold_cost_kzt,x.resellable_cost_kzt,x.expense_kzt,
+ x.sales_kzt-x.refund_kzt-x.sold_cost_kzt+x.resellable_cost_kzt-x.expense_kzt AS profit_kzt
+FROM (SELECT b.branch_id,b.branch_name,
+ CASE WHEN s.sales_kzt IS NULL THEN 0 ELSE s.sales_kzt END AS sales_kzt,
+ CASE WHEN r.refund_kzt IS NULL THEN 0 ELSE r.refund_kzt END AS refund_kzt,
+ CASE WHEN c.cost_kzt IS NULL THEN 0 ELSE c.cost_kzt END AS sold_cost_kzt,
+ CASE WHEN rc.resellable_cost_kzt IS NULL THEN 0 ELSE rc.resellable_cost_kzt END AS resellable_cost_kzt,
+ CASE WHEN e.expense_kzt IS NULL THEN 0 ELSE e.expense_kzt END AS expense_kzt
 FROM branches b
 LEFT JOIN (SELECT o.branch_id,SUM(oi.quantity*oi.unit_price_kzt-oi.discount_amount_kzt) AS sales_kzt FROM orders o INNER JOIN payments p ON p.order_id=o.order_id INNER JOIN order_items oi ON oi.order_id=o.order_id WHERE o.status='completed' AND p.status='paid' GROUP BY o.branch_id) s ON s.branch_id=b.branch_id
 LEFT JOIN (SELECT o.branch_id,SUM(oi.quantity*oi.unit_cost_at_sale_kzt) AS cost_kzt FROM orders o INNER JOIN payments p ON p.order_id=o.order_id INNER JOIN order_items oi ON oi.order_id=o.order_id WHERE o.status='completed' AND p.status='paid' GROUP BY o.branch_id) c ON c.branch_id=b.branch_id
 LEFT JOIN (SELECT o.branch_id,SUM(ri.refund_amount_kzt) AS refund_kzt FROM returns rt INNER JOIN orders o ON o.order_id=rt.order_id INNER JOIN payments p ON p.order_id=o.order_id INNER JOIN return_items ri ON ri.return_id=rt.return_id WHERE rt.status='approved' AND o.status='completed' AND p.status='paid' GROUP BY o.branch_id) r ON r.branch_id=b.branch_id
 LEFT JOIN (SELECT o.branch_id,SUM(ri.quantity*oi.unit_cost_at_sale_kzt) AS resellable_cost_kzt FROM returns rt INNER JOIN orders o ON o.order_id=rt.order_id INNER JOIN payments p ON p.order_id=o.order_id INNER JOIN return_items ri ON ri.return_id=rt.return_id INNER JOIN order_items oi ON oi.order_item_id=ri.order_item_id WHERE rt.status='approved' AND o.status='completed' AND p.status='paid' AND ri.is_resellable=true GROUP BY o.branch_id) rc ON rc.branch_id=b.branch_id
-LEFT JOIN (SELECT branch_id,SUM(amount_kzt) AS expense_kzt FROM expenses GROUP BY branch_id) e ON e.branch_id=b.branch_id
-ORDER BY b.branch_id;
+LEFT JOIN (SELECT branch_id,SUM(amount_kzt) AS expense_kzt FROM expenses GROUP BY branch_id) e ON e.branch_id=b.branch_id) x
+ORDER BY x.branch_id;
 
 -- Қала мен өңірдің орташа чегі: тапсырыс жолдары алдымен тапсырыс бойынша жиналады.
 SELECT c.city_name,c.region_name,COUNT(*) AS paid_order_count,AVG(t.order_total_kzt) AS average_check_kzt
