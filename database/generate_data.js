@@ -35,8 +35,8 @@ ins('warehouses',['warehouse_id','branch_id','warehouse_name','address','capacit
 ins('discounts',['discount_id','discount_code','description','percent_off','starts_on','ends_on'],Array.from({length:10},(_,i)=>[i+1,`SALE${String(i+1).padStart(2,'0')}`,`${5+i}% маусымдық жеңілдік`,5+i,'2024-01-01','2027-12-31']));
 ins('purchase_orders',['purchase_order_id','supplier_id','branch_id','ordered_on','expected_on','status','reference_code'],Array.from({length:400},(_,i)=>[i+1,i%10+1,i%20+1,date('2025-01-01',i%300),date('2025-01-01',i%300+4),'received',`PO-${String(i+1).padStart(5,'0')}`]));
 ins('purchase_order_items',['purchase_order_item_id','purchase_order_id','product_id','quantity','unit_cost_kzt','received_quantity'],Array.from({length:800},(_,i)=>{let po=i%400+1,p=(po-1)%80+1+(i>=400?10:0);if(p>80)p-=80;return [i+1,po,p,30,900+(p%10)*400,30]}));
-ins('warehouse_stock',['stock_id','warehouse_id','product_id','quantity_on_hand','reorder_level','last_counted_on'],Array.from({length:800},(_,i)=>[i+1,Math.floor(i/40)+1,i%40+1,40+i%30,15,'2026-10-31']));
-ins('stock_movements',['movement_id','warehouse_id','product_id','movement_on','movement_type','quantity_change','reference_code','note'],Array.from({length:800},(_,i)=>[i+1,i%20+1,i%40+1,date('2025-01-01',i%300),i%3===0?'sale':'receipt',i%3===0?-2:30,`MOV-${String(i+1).padStart(5,'0')}`,'Оқу дерегі']));
+ins('warehouse_stock',['stock_id','warehouse_id','product_id','quantity_on_hand','reorder_level','last_counted_on'],Array.from({length:1600},(_,i)=>[i+1,Math.floor(i/80)+1,i%80+1,40+i%30,15,'2026-10-31']));
+ins('stock_movements',['movement_id','warehouse_id','product_id','movement_on','movement_type','quantity_change','reference_code','note'],Array.from({length:800},(_,i)=>[i+1,i%20+1,i%80+1,date('2025-01-01',i%300),i%3===0?'sale':'receipt',i%3===0?-2:30,`MOV-${String(i+1).padStart(5,'0')}`,'Оқу дерегі']));
 const orderBranch = i=>i%20+1;
 const orderCustomer = i=>i%150+1;
 const itemProduct = (o,second) => ((o-1)%80+1+second*10-1)%80+1;
@@ -54,5 +54,5 @@ ins('return_items',['return_item_id','return_id','order_item_id','quantity','ref
 ins('reviews',['review_id','order_id','customer_id','product_id','rating','reviewed_on','review_text'],Array.from({length:250},(_,i)=>[i+1,i+1,orderCustomer(i),itemProduct(i+1,0),i%5+1,date('2026-01-01',i%300+5),'Сатып алу тәжірибесі']));
 ins('employee_shifts',['shift_id','employee_id','branch_id','shift_on','start_hour','end_hour','hours_worked'],Array.from({length:800},(_,i)=>{let e=i%150+1;return [i+1,(e-1)%20+1===0?1:e,(e-1)%20+1,date('2026-01-01',Math.floor(i/150)),9,17,8]}));
 ins('expenses',['expense_id','branch_id','expense_on','expense_type','description','amount_kzt','currency_code','reference_code'],Array.from({length:250},(_,i)=>[i+1,i%20+1,date('2026-01-01',i%300),['Жалдау','Коммуналдық','Жарнама','Тасымал'][i%4],`${cities[i%10][0]} операциялық шығыны`,12000+(i%7)*2500,'KZT',`EXP-${String(i+1).padStart(5,'0')}`]));
-fs.writeFileSync('02_seed_data.sql',rows.join('\n')+'\n','utf8');
+fs.writeFileSync('database/02_insert_data.sql',rows.join('\n')+'\n','utf8');
 

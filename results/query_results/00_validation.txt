@@ -1,0 +1,40 @@
+ table_count 
+-------------
+          25
+(1 row)
+
+ stock_rows | distinct_products | warehouses 
+------------+-------------------+------------
+       1600 |                80 |         20
+(1 row)
+
+ min_products_per_warehouse | max_products_per_warehouse 
+----------------------------+----------------------------
+                         80 |                         80
+(1 row)
+
+ movements | last_movement 
+-----------+---------------
+       800 |           800
+(1 row)
+
+ orders 
+--------
+    400
+(1 row)
+
+ reviews_after_rollback 
+------------------------
+                    250
+(1 row)
+
+ payment_mismatches 
+--------------------
+                  0
+(1 row)
+
+ return_order_mismatches 
+-------------------------
+                       0
+(1 row)
+

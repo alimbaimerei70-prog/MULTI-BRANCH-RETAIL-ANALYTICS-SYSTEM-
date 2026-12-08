@@ -1,4 +1,8 @@
 .pgtest/
 *.out
 *.err
+.build/
+.edge-profile/
+__pycache__/
+*.pyc
 
